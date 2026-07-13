@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Փրկարարական թեստ (401-441)</title>
+<style>
+  :root{
+    --bg:#f6f4ef;
+    --panel:#ffffff;
+    --ink:#1f2a24;
+    --muted:#5c6b63;
+    --accent:#2f6f4f;
+    --accent-dark:#1f4d37;
+    --danger:#b3423a;
+    --line:#dfe4dd;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Segoe UI", "Noto Sans Armenian", Arial, sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.5;
+    padding-bottom:80px;
+  }
+  header{
+    background:var(--accent-dark);
+    color:#fff;
+    padding:28px 20px 22px;
+    text-align:center;
+  }
+  header h1{
+    margin:0 0 6px;
+    font-size:1.5rem;
+    letter-spacing:.2px;
+  }
+  header p{
+    margin:0;
+    color:#cfe3d7;
+    font-size:.95rem;
+  }
+  #progress-wrap{
+    max-width:760px;
+    margin:18px auto 0;
+    padding:0 20px;
+  }
+  #progress-bar-bg{
+    background:#e2e7e1;
+    border-radius:20px;
+    height:8px;
+    overflow:hidden;
+  }
+  #progress-bar{
+    height:100%;
+    width:0%;
+    background:var(--accent);
+    transition:width .2s ease;
+  }
+  #progress-text{
+    text-align:right;
+    font-size:.8rem;
+    color:var(--muted);
+    margin-top:4px;
+  }
+  main{
+    max-width:760px;
+    margin:20px auto;
+    padding:0 20px;
+  }
+  .question-card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px 22px;
+    margin-bottom:16px;
+  }
+  .q-number{
+    display:inline-block;
+    background:var(--accent);
+    color:#fff;
+    font-weight:600;
+    font-size:.8rem;
+    border-radius:20px;
+    padding:2px 12px;
+    margin-bottom:10px;
+  }
+  .q-text{
+    font-size:1.05rem;
+    font-weight:600;
+    margin:0 0 14px;
+  }
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .option{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:10px 14px;
+    cursor:pointer;
+    transition:background .15s, border-color .15s;
+  }
+  .option:hover{
+    background:#f0f5f1;
+    border-color:var(--accent);
+  }
+  .option input{
+    margin-top:3px;
+    accent-color:var(--accent);
+    flex-shrink:0;
+  }
+  .option.selected{
+    background:#e8f3ec;
+    border-color:var(--accent);
+  }
+  .option.correct{
+    background:#e4f4e8;
+    border-color:var(--accent);
+  }
+  .option.incorrect{
+    background:#fbe9e7;
+    border-color:var(--danger);
+  }
+  .option-label{
+    font-size:.98rem;
+  }
+  #submit-bar{
+    position:fixed;
+    bottom:0;
+    left:0;
+    right:0;
+    background:#fff;
+    border-top:1px solid var(--line);
+    padding:12px 20px;
+    display:flex;
+    justify-content:center;
+    z-index:10;
+  }
+  #submit-btn{
+    background:var(--accent);
+    color:#fff;
+    border:none;
+    padding:12px 34px;
+    font-size:1rem;
+    font-weight:600;
+    border-radius:8px;
+    cursor:pointer;
+    transition:background .15s;
+  }
+  #submit-btn:hover{
+    background:var(--accent-dark);
+  }
+  #submit-btn:disabled{
+    background:#a9b5ad;
+    cursor:not-allowed;
+  }
+  #result-screen{
+    display:none;
+    max-width:520px;
+    margin:60px auto;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:36px 30px;
+    text-align:center;
+  }
+  #result-screen h2{
+    margin-top:0;
+    color:var(--accent-dark);
+  }
+  #score-circle{
+    width:140px;
+    height:140px;
+    border-radius:50%;
+    border:8px solid var(--accent);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    margin:20px auto;
+  }
+  #score-circle .big{
+    font-size:2.2rem;
+    font-weight:700;
+    color:var(--accent-dark);
+  }
+  #score-circle .small{
+    font-size:.85rem;
+    color:var(--muted);
+  }
+  #result-details{
+    text-align:left;
+    margin-top:22px;
+    font-size:.95rem;
+    color:var(--muted);
+  }
+  #result-details div{
+    display:flex;
+    justify-content:space-between;
+    padding:6px 0;
+    border-bottom:1px solid var(--line);
+  }
+  #review-btn, #retry-btn{
+    margin-top:22px;
+    margin-right:10px;
+    padding:10px 22px;
+    border-radius:8px;
+    border:1px solid var(--accent);
+    background:#fff;
+    color:var(--accent-dark);
+    font-weight:600;
+    cursor:pointer;
+  }
+  #retry-btn{
+    background:var(--accent);
+    color:#fff;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Փրկարարական պատրաստության թեստ</h1>
+  <p>Հարցեր 401–441 · յուրաքանչյուր փորձարկման ժամանակ տարբերակների հերթականությունը փոփոխվում է</p>
+</header>
+<div class="container" style="text-align:center">
+    <br>
+
+    <a class="btn"
+      style="text-decoration: none; color:white;  text-align: center; padding: 5px;margin: 5px; background: #2f6fed;"
+      href="1-100.html">1-100</a>
+    <a class="btn"
+      style="text-decoration: none; color:white; text-align: center; padding: 5px;margin: 5px; background: #2f6fed;"
+      href="101-200.html">101-200</a>
+    <a class="btn"
+      style="text-decoration: none; color:white; text-align: center; padding: 5px;margin: 5px; background: #2f6fed;"
+      href="201-300.html">201-300</a>
+    <a class="btn"
+      style="text-decoration: none; color:white; text-align: center; padding: 5px;margin: 5px; background: #2f6fed;"
+      href="301-400.html">301-400</a>
+    <a class="btn"
+      style="text-decoration: none; color:white; text-align: center; padding: 5px;margin: 5px; background: #2f6fed;"
+      href="401-441.html">401-441</a>
+  </div>
+<div id="progress-wrap">
+  <div id="progress-bar-bg"><div id="progress-bar"></div></div>
+  <div id="progress-text">0 / 41 պատասխանված</div>
+</div>
+
+<main id="quiz-container"></main>
+
+<div id="submit-bar">
+  <button id="submit-btn">Ուղարկել պատասխանները</button>
+</div>
+
+<div id="result-screen">
+  <h2>Ձեր արդյունքը</h2>
+  <div id="score-circle">
+    <div class="big" id="score-percent">0%</div>
+    <div class="small" id="score-fraction">0 / 41</div>
+  </div>
+  <div id="result-details">
+    <div><span>Ճիշտ պատասխաններ</span><span id="correct-count">0</span></div>
+    <div><span>Սխալ պատասխաններ</span><span id="wrong-count">0</span></div>
+    <div><span>Չպատասխանված</span><span id="unanswered-count">0</span></div>
+    <div><span>Վաստակած միավոր</span><span id="points">0 / 41</span></div>
+  </div>
+  <div>
+    <button id="review-btn">Տեսնել սխալները</button>
+    <button id="retry-btn">Նոր փորձ</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS_RAW = [
+["Նշվածներից ո՞րն է հանդիսանում ԱԻՆ փրկարարական ծառայության ծառայողի հերթական արձակուրդ",["մինչև 12 օրացուցային տարի ծառայության համար` 30 օր","մինչև 15 օրացուցային տարի ծառայության համար` 30 օր","մինչև 15 օրացուցային տարի ծառայության համար` 28 օր"],1],
+["Նշվածներից ո՞րն է հանդիսանում ԱԻՆ փրկարարական ծառայության ծառայողի հերթական արձակուրդ",["15-25 օրացուցային տարի ծառայության համար` 40 օր","մինչև 20 օրացուցային տարի ծառայության համար` 40 օր","13-20 օրացուցային տարի ծառայության համար` 40 օր"],0],
+["Նշվածներից ո՞րն է հանդիսանում ԱԻՆ փրկարարական ծառայության ծառայողի հերթական արձակուրդ",["25 և ավելի օրացուցային տարի ծառայության համար` 45 օր","20 և ավելի օրացուցային տարի ծառայության համար` 45 օր","25 և ավելի օրացուցային տարի ծառայության համար` 40 օր"],0],
+["Նշվածներից ո՞րն է հանդիսանում ԱԻՆ փրկարարական ծառայության ծառայողների նկատմամբ կիրառվող խրախուսանքի տեսակ",["պաշտոնի բարձրացում","շնորհակալության հայտարարում","ժամկետից շուտ համազգեստով և հանդերձանքով ապահովում"],1],
+["Նշվածներից ո՞րն է հանդիսանում ԱԻՆ փրկարարական ծառայության ծառայողների նկատմամբ կիրառվող խրախուսանքի տեսակ",["ծառայողական մեքենայով ապահովում","հուշանվերով պարգևատրում","բնակարանով ապահովում"],1],
+["Նշվածներից ո՞րն է հանդիսանում ԱԻՆ փրկարարական ծառայության ծառայողների նկատմամբ կիրառվող խրախուսանքի տեսակ",["12 օր տևողությամբ լրացուցիչ արձակուրդ հատկացնելը","մեկ շաբաթ տևողությամբ լրացուցիչ արձակուրդ հատկացնելը","պարգևատրում պատվոգրով"],2],
+["Նշվածներից ո՞րն է հանդիսանում ԱԻՆ փրկարարական ծառայության ծառայողների նկատմամբ կիրառվող խրախուսանքի տեսակ",["պարգևատրում պատվոգրով","պաշտոնի բարձրացում","հանգստյան տան ուղեգրի հատկացում"],0],
+["Նշվածներից ո՞րն է հանդիսանում ԱԻՆ փրկարարական ծառայության ծառայողների նկատմամբ կիրառվող խրախուսանքի տեսակ",["արտահերթ արձակուրդի հատկացում","արտահերթ կոչումի շնորհում","պետական պատվերով հանգստի կազմակերպում"],1],
+["Նշվածներից ո՞րն է հանդիսանում ԱԻՆ փրկարարական ծառայության ծառայողների նկատմամբ կիրառվող կարգապահական տույժ",["նկատողություն","դրամական բավարարման ժամանակավոր կրճատում","տեղափոխում ԱԻՆ փրկարար ծառայության այլ ստորաբաժանում"],0],
+["Նշվածներից ո՞րն է հանդիսանում ԱԻՆ փրկարարական ծառայության ծառայողների նկատմամբ կիրառվող կարգապահական տույժ",["հերթական արձակուրդի տևողության կրճատում","լրացուցիչ արձակուրդից զրկում","խիստ նկատողություն"],2],
+["Նշվածներից ո՞րն է հանդիսանում ԱԻՆ փրկարարական ծառայության ծառայողների նկատմամբ կիրառվող կարգապահական տույժ",["պաշտոնի իջեցում երկու աստիճանով","պաշտոնի իջեցում՝ մեկ աստիճանով","հերթական ատեստատավորման արտահերթ անցկացում"],1],
+["Նշվածներից ո՞րն է հանդիսանում ԱԻՆ փրկարարական ծառայության ծառայողների նկատմամբ կիրառվող կարգապահական տույժ",["կոչման իջեցում մեկ աստիճանով","կոչման իջեցում երկու աստիճանով","կոչումից զրկում"],0],
+["Նշվածներից ո՞րն է հանդիսանում ԱԻՆ փրկարարական ծառայության ծառայողների նկատմամբ կիրառվող կարգապահական տույժ",["փրկարարական ծառայության կոչումից զրկում","փրկարարական ծառայությունից ազատում","դրույքաչափի նվազեցում"],1],
+["Նշվածներից ո՞ր դեպքում է ԱԻՆ փրկարարական ծառայության ծառայողը ազատվում ծառայությունից",["Հայաստանի Հանրապետության քաղաքացիության դադարեցման դեպքում","ատեստավորման արդյունքներով այլ պաշտոնի նշանակվելիս","հաստիքների կրճատման դեպքում այլ պաշտոնի նշանակվելիս"],0],
+["Նշվածներից ո՞ր դեպքում է ԱԻՆ փրկարարական ծառայության ծառայողը ազատվում ծառայությունից",["ստորաբաժանման լուծարման դեպքում այլ պաշտոնի նշանակվելիս","ստորաբաժանման վերակազմավորման դեպքում այլ պաշտոնի նշանակվելիս","ծառայության սահմանային տարիքը լրանալու կապակցությամբ"],2],
+["Նշվածներից ո՞ր դեպքում է ԱԻՆ փրկարարական ծառայության ծառայողը ազատվում ծառայությունից",["Հայաստանի Հանրապետության քաղաքացիության դադարեցման դեպքում","ատեստավորման արդյունքներով այլ պաշտոնի նշանակվելիս","հաստիքների կրճատման դեպքում այլ պաշտոնի նշանակվելիս"],0],
+["Նշվածներից ո՞ր դեպքում է ԱԻՆ փրկարարական ծառայության ծառայողը ազատվում ծառայությունից",["ստորաբաժանման լուծարման դեպքում այլ պաշտոնի նշանակվելիս","ստորաբաժանման վերակազմավորման դեպքում այլ պաշտոնի նշանակվելիս","ծառայության սահմանային տարիքը լրանալու կապակցությամբ"],2],
+["Գլխավոր խմբի պաշտոններ զբաղեցնող ծառայողների համար նշվածներից ո՞րն է ԱԻՆ փրկարարական ծառայությունում ծառայության տարիքային սահմանափակում",["մինչև 60 տարին լրանալը","մինչև 55 տարին լրանալը","մինչև 65 տարին լրանալը"],0],
+["Ավագ և միջին խմբերի պաշտոններ զբաղեցնող ծառայողների համար նշվածներից ո՞րն է ԱԻՆ փրկարարական ծառայությունում ծառայության տարիքային սահմանափակում",["մինչև 55 տարին լրանալը","մինչև 50 տարին լրանալը","մինչև 60 տարին լրանալը"],0],
+["Ո՞վ է շնորհում ԱԻՆ փրկարար ծառայության բարձրագույն կոչումներ",["Հայաստանի Հանրապետության վարչապետը","ՀՀ արտակարգ իրավիճակների նախարարը","Հայաստանի Հանրապետության նախագահը"],2],
+["Նշվածներից ո՞վ է շնորհում ԱԻՆ փրկարարական ծառայության գլխավոր կոչումներ",["ԱԻՆ փրկարարական ծառայության ստորաբաժանման ղեկավարը","հանրապետական գործադիր մարմնի ղեկավարը","ՀՀ արտակարգ իրավիճակների նախարարի տեղակալը"],1],
+["Նշվածներից ո՞վ է շնորհում ԱԻՆ փրկարարական ծառայության ավագ կոչումներ",["ԱԻՆ փրկարարական ծառայության ստորաբաժանման ղեկավարը","հանրապետական գործադիր մարմնի ղեկավարը","ԱԻՆ փրկարարական ծառայության ղեկավարի համապատասխան տեղակալը"],1],
+["Նշվածներից ո՞վ է շնորհում ԱԻՆ փրկարարական ծառայության միջին կոչումներ",["ԱԻՆ ՓԾ վարչության պետը","ԱԻՆ ՓԾ համապատասխան ստորաբաժանման ղեկավարը","հանրապետական գործադիր մարմնի ղեկավարը"],2],
+["Ի՞նչ կարգով են շնորհվում ԱԻՆ փրկարարական ծառայության կոչումները",["մինչև համապատասխան պաշտոնին նշանակվելը","անհատական կարգով` ցմահ","կոլեկտիվ կարգով` ժամանակավոր"],1],
+["Ի՞նչ բառ է ավելացվում ԱԻՆ փրկարարական ծառայությունը դադարեցրած ծառայողի կոչմանը",["«պահեստի»","ոչինչ չի ավելացվում","«պաշտոնաթող»"],2],
+["Ո՞րն է ԱԻՆ փրկարարական ծառայության ավագ պաշտոններին համապատասխանող փրկարարական ծառայության կոչումների վերին սահմանը",["փրկարարական ծառայության մայոր","փրկարարական ծառայության փոխգնդապետ","փրկարարական ծառայության գնդապետ"],1],
+["Ո՞ր դեպքում են զրկվում ծառայողները փրկարարական կոչումից",["դատարանի դատավճռով","ՓԾ տնօրենի տեղակալի որոշումով","Հանրապետական գործադիր մարմնի ղեկավարի որոշումով"],0],
+["Նշվածներից ո՞վ է պաշտոնի նշանակում և պաշտոնից ազատում ՀՀ ԱԻՆ Փրկարար ծառայության ղեկավարին",["Հայաստանի Հանրապետության նախագահը","ՀՀ տարածքային կառավարման նախարարը","Հայաստանի Հանրապետության վարչապետը"],2],
+["Նշվածներից ո՞վ է պաշտոնի նշանակում և պաշտոնից ազատում ՀՀ ԱԻՆ Փրկարարական ծառայության վարչությունների պետերին",["ՀՀ արտակարգ իրավիճակների նախարարի տեղակալը","Հանրապետական գործադիր մարմնի ղեկավարը","Միացյալ ազգերի կազմակերպության գլխավոր քարտուղարը"],1],
+["Ի՞նչ գործողություններ պետք է ծավալեն օպերատիվ հերթափոխում ներգրավված ծառայողները, եթե ականատես են եղել արտակարգ իրավիճակների, դեպքերի, պատահարների առաջացմանը հերթապահության օրերից դուրս:",["իրավասու չէ միջամտման","կարող է միջամտել իր հայեցողությամբ","պարտավոր է կազմակերպել փրկարարական, կանխարգելիչ միջոցառումներ և իրավիճակին համարժեք արձագանքում"],2],
+["Նշվածներից որո՞նք են ղեկավարման շտաբի հիմնական խմբերը",["ազդարարման","աշխատանքային","խաղարկման, գործնական միջոցառումների կազմակերպման, վերլուծության նախապատրաստման, ապահովման"],2],
+["Նշվածներից ո՞վ է հաստատում ուսումնավարժության նախապատրաստման օրացուցային պլանը",["ղեկավարման շտաբի պետը","ուսումնավարժության ղեկավարը","ՓԾ տնօրենը"],1],
+["Ե՞րբ է տրվում ուսումնավարժության նախապատրաստման և անցկացման հրամանը",["ուսումնավարժության անցկացումից 2 ամիս առաջ","ուսումնավարժության անցկացումից 3 ամիս առաջ","ուսումնավարժության անցկացումից 1 ամիս առաջ"],0],
+["Նշվածներից ո՞վ է զարգացնում իրավիճակը ուսումնավարժության ընթացքում",["ղեկավարման շտաբի պետը","ուսումնավարժության ղեկավարը","միջնորդները և խաղարկման խումբը"],2],
+["Ո՞րն է տեղական նշանակության արտակարգ իրավիճակը",["որի խոցման գործոնները տարածվել են որոշակի բնակավայրում","որի խոցման գործոնները չեն տարածվել կազմակերպության ու հիմնարկի տարածքից դուրս","որի խոցման գործոնները չեն տարածվել քաղաքային ու գյուղական համայնքների տարածքից դուրս"],1],
+["Նշվածներից ո՞րն է համայնքային նշանակության արտակարգ իրավիճակը",["որի խոցման գործոնները չեն տարածվել քաղաքային (բացառությամբ Երևան քաղաքի) ու գյուղական համայնքների տարածքից դուրս","որի խոցման գործոնները չեն տարածվել կազմակերպության ու հիմնարկի տարածքից դուրս","որի խոցման գործոնները տարածվել են Երևան քաղաքի թաղային համայնքների տարածքներում"],0],
+["Նշվածներից ո՞րն է մարզային նշանակության արտակարգ իրավիճակը",["որի խոցման գործոնները տարածվել են մարզի տարածքում","որի խոցման գործոնները չեն տարածվել մարզի կամ Երևան քաղաքի թաղային համայնքի տարածքից դուրս","որի խոցման գործոնները տարածվել են մարզի կազմակերպության տարածքից դուրս"],1],
+["Նշվածներից ո՞րն է հանրապետական նշանակության արտակարգ իրավիճակը",["որի խոցման գործոնները տարածվել են մարզի կամ Երևան քաղաքի թաղային համայնքի տարածքներում","որի խոցման գործոնները տարածվել են բոլոր մարզերի կամ Երևան քաղաքի բոլոր թաղային համայնքների տարածքներում","որի խոցման գործոնները տարածվել են 2 մարզերի կամ Երևան քաղաքի 2 և ավելի թաղային համայնքների տարածքներում"],2],
+["Նշվածներից ո՞րն է անդրսահմանային նշանակության արտակարգ իրավիճակը",["որը ծագել է այլ երկրում և ներգործություն է ունեցել Հայաստանի Հանրապետության տարածքում","որը խոցման գործոնները դուրս չեն եկել Հայաստանի Հանրապետության տարածքից","որի խոցման գործոնները դուրս են եկել Հայաստանի Հանրապետության տարածքից կամ արտակարգ իրավիճակ, որը ծագել է այլ երկրում և ներգործություն է ունեցել Հայաստանի Հանրապետության տարածքում"],2],
+["Նշվածներից ու՞մ է զեկուցում հատուկ, կարևորագույն նշանակության օբյեկտի ղեկավարը տեղական նշանակության արտակարգ իրավիճակի դեպքում",["ԱԻՆ ՓԾ տնօրենին","ԱԻՆ ՓԾ մարզային (Երևան քաղաքի) փրկարարական վարչության պետին","մարզպետին (Երևանի քաղաքապետին), համապատասխան ոլորտի լիազոր պետական կառավարման մարմնի ղեկավարին և ԱԻՆ ՓԾ տարածքային ստորաբաժանման պետին"],2],
+["Նշվածներից ու՞մ են զեկուցում ՀՀ պետական կառավարման լիազոր մարմինների ղեկավարները հանրապետական և անդրսահմանային նշանակության արտակարգ իրավիճակի դեպքում",["ԱԻՆ ՓԾ տնօրենին","ՀՀ վարչապետին","ՀՀ Նախագահին և ՀՀ վարչապետին"],2]
+];
+
+// Fisher-Yates shuffle
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+const questions = QUESTIONS_RAW.map((item,idx)=>{
+  const [qtext, opts, correctIdx] = item;
+  const optionObjs = opts.map((text,i)=>({text, isCorrect:i===correctIdx}));
+  const shuffled = shuffle(optionObjs);
+  return {
+    number: idx+401,
+    text: qtext,
+    options: shuffled,
+    answered: false,
+    selectedIndex: null
+  };
+});
+
+const container = document.getElementById('quiz-container');
+const progressBar = document.getElementById('progress-bar');
+const progressText = document.getElementById('progress-text');
+const submitBtn = document.getElementById('submit-btn');
+
+function updateProgress(){
+  const answeredCount = questions.filter(q=>q.answered).length;
+  progressBar.style.width = (answeredCount/questions.length*100)+'%';
+  progressText.textContent = answeredCount+' / '+questions.length+' պատասխանված';
+}
+
+function renderQuiz(){
+  container.innerHTML = '';
+  questions.forEach((q, qi)=>{
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = 'q-card-'+qi;
+
+    const num = document.createElement('div');
+    num.className = 'q-number';
+    num.textContent = 'Հարց '+q.number;
+    card.appendChild(num);
+
+    const qtext = document.createElement('p');
+    qtext.className = 'q-text';
+    qtext.textContent = q.text;
+    card.appendChild(qtext);
+
+    const optWrap = document.createElement('div');
+    optWrap.className = 'options';
+
+    q.options.forEach((opt, oi)=>{
+      const label = document.createElement('label');
+      label.className = 'option';
+      label.id = 'q'+qi+'-opt'+oi;
+
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'q'+qi;
+      input.value = oi;
+      input.addEventListener('change', ()=>{
+        q.answered = true;
+        q.selectedIndex = oi;
+        q.options.forEach((_,k)=>{
+          document.getElementById('q'+qi+'-opt'+k).classList.remove('selected');
+        });
+        label.classList.add('selected');
+        updateProgress();
+      });
+
+      const span = document.createElement('span');
+      span.className = 'option-label';
+      span.textContent = opt.text;
+
+      label.appendChild(input);
+      label.appendChild(span);
+      optWrap.appendChild(label);
+    });
+
+    card.appendChild(optWrap);
+    container.appendChild(card);
+  });
+  updateProgress();
+}
+
+renderQuiz();
+
+submitBtn.addEventListener('click', ()=>{
+  const unanswered = questions.filter(q=>!q.answered).length;
+  if(unanswered > 0){
+    const proceed = confirm(unanswered+' հարց դեռ չպատասխանված է: Ցանկանու՞մ եք այնուամենայնիվ ուղարկել:');
+    if(!proceed) return;
+  }
+  gradeQuiz();
+});
+
+function gradeQuiz(){
+  let correct = 0, wrong = 0, unanswered = 0;
+
+  questions.forEach((q, qi)=>{
+    const card = document.getElementById('q-card-'+qi);
+    const inputs = card.querySelectorAll('input[type=radio]');
+    inputs.forEach(inp=>inp.disabled = true);
+
+    if(q.selectedIndex === null){
+      unanswered++;
+    } else {
+      const chosenCorrect = q.options[q.selectedIndex].isCorrect;
+      if(chosenCorrect) correct++; else wrong++;
+    }
+
+    q.options.forEach((opt, oi)=>{
+      const optEl = document.getElementById('q'+qi+'-opt'+oi);
+      optEl.classList.remove('selected');
+      if(opt.isCorrect){
+        optEl.classList.add('correct');
+      } else if(q.selectedIndex === oi && !opt.isCorrect){
+        optEl.classList.add('incorrect');
+      }
+    });
+  });
+
+  const total = questions.length;
+  const percent = Math.round((correct/total)*100);
+
+  document.getElementById('score-percent').textContent = percent+'%';
+  document.getElementById('score-fraction').textContent = correct+' / '+total;
+  document.getElementById('correct-count').textContent = correct;
+  document.getElementById('wrong-count').textContent = wrong;
+  document.getElementById('unanswered-count').textContent = unanswered;
+  document.getElementById('points').textContent = correct+' / '+total;
+
+  document.getElementById('submit-bar').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+document.getElementById('review-btn').addEventListener('click', ()=>{
+  document.getElementById('result-screen').style.display = 'none';
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+document.getElementById('retry-btn').addEventListener('click', ()=>{
+  location.reload();
+});
+</script>
+
+</body>
+</html>
