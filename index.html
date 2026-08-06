@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Հիմնական էջ</title>
+<title>Թեստերի ընտրություն</title>
 <style>
   * {
     box-sizing: border-box;
@@ -14,49 +14,96 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #f4f4f4;
-    font-family: Arial, sans-serif;
+    background: #f0f2f5;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   }
-  .container {
+  
+  /* Հիմնական կոնտեյները, որը պահում է երկու սյունակները */
+  .main-wrapper {
+    display: flex;
+    gap: 30px;
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    max-width: 90%;
+  }
+
+  /* Սյունակների ոճը */
+  .column {
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    padding: 40px;
-    background: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    gap: 12px;
+    min-width: 200px;
   }
-  h1 {
+
+  h2 {
     text-align: center;
-    margin-bottom: 10px;
+    margin-top: 0;
+    margin-bottom: 15px;
     color: #333;
-    font-size: 22px;
+    font-size: 20px;
+    border-bottom: 2px solid #2f6fed;
+    padding-bottom: 8px;
   }
+
   a.btn {
     display: block;
     text-decoration: none;
     text-align: center;
-    padding: 14px 28px;
+    padding: 14px 20px;
     background: #2f6fed;
     color: #fff;
     border-radius: 8px;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: bold;
-    transition: background 0.2s ease;
+    transition: all 0.2s ease;
   }
+
+  /* Լրացուցիչ բաժնի կոճակների գույնը կարող ենք մի փոքր տարբերել */
+  .extra-section a.btn {
+    background: #27ae60;
+  }
+
   a.btn:hover {
-    background: #1d54c4;
+    opacity: 0.85;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  }
+
+  /* Ադապտացիա հեռախոսների համար (սյունակները դառնում են իրար տակ) */
+  @media (max-width: 600px) {
+    .main-wrapper {
+      flex-direction: column;
+      gap: 20px;
+    }
   }
 </style>
 </head>
 <body>
-  <div class="container">
-    <h1>Ընտրեք էջը</h1>
-    <a class="btn" href="1-100.html">1-100</a>
-    <a class="btn" href="101-200.html">101-200</a>
-    <a class="btn" href="201-300.html">201-300</a>
-    <a class="btn" href="301-400.html">301-400</a>
-    <a class="btn" href="401-441.html">401-441</a>
+
+  <div class="main-wrapper">
+    
+    <!-- Հիմնական բաժին -->
+    <div class="column">
+      <h2>Հիմնական թեստեր</h2>
+      <a class="btn" href="1-100.html">1 - 100</a>
+      <a class="btn" href="101-200.html">101 - 200</a>
+      <a class="btn" href="201-300.html">201 - 300</a>
+      <a class="btn" href="301-400.html">301 - 400</a>
+      <a class="btn" href="401-441.html">401 - 441</a>
+    </div>
+
+    <!-- Լրացուցիչ բաժին -->
+    <div class="column extra-section">
+      <h2>Լրացուցիչ բաժին</h2>
+      <a class="btn" href="L (1).html">Լրացուցիչ 1</a>
+      <a class="btn" href="L (2).html">Լրացուցիչ 2</a>
+      <a class="btn" href="L (3).html">Լրացուցիչ 3</a>
+      <a class="btn" href="L (4).html">Լրացուցիչ 4</a>
+    </div>
+
   </div>
+
 </body>
 </html>
